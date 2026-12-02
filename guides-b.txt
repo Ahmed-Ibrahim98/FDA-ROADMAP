@@ -1,0 +1,155 @@
+A bounded workflow has a trigger, owner, decision and stop point.|A synthetic refund review starts with a submitted case and stops when a human approves or rejects the proposal.
+Separate interpretation from deterministic policy. Keep any permission or state-changing rule in application code.|A model can classify a free-text reason. A fixed business rule decides whether the request must be escalated.
+Allowed transitions form a table you can test without running the whole system.|submitted plus review_requested becomes pending_review; a completed case cannot become pending with that same event.
+A thin prototype crosses an input-output boundary with only the required behavior.|POST one synthetic case and observe a recommended next action or a request for missing data.
+Baseline metrics need a named event, measurement and unit.|Time the manual review from opening the request to recording its decision, then score decisions using a labeled fixture.
+
+A read tool gives the model a bounded operation with a typed request and documented result.|get_booking accepts booking ID and returns status and timing. It has no write capability.
+Parse tool proposals as data and validate the name before dispatch.|A saved response proposes get_booking with ID B04. Decline unknown names before any adapter call.
+Validate arguments immediately before invoking a tool and prove invalid inputs never reach it.|Make the fixture omit booking_id and assert the dispatcher reports a validation error and calls the stub zero times.
+Minimize a tool result before it enters the next model request.|Pass booking status and cited rule ID; keep a dummy internal note out of the result.
+A sequence diagram clarifies which component proposes, authorizes and runs a tool.|Trace user to model proposal to app policy to read adapter to model result. Mark where execution is approved.
+
+Async concurrency lets independent reads overlap. Measure wall-clock time to verify the difference.|Two synthetic 200 ms reads take roughly 400 ms sequentially and about 200 ms concurrently, before overhead.
+Choose source fields that are necessary for the decision and preserve their provenance.|Keep booking status and invoice amount with IDs. Drop unrelated fixture text from the model context.
+A partial result includes only successful facts plus a clear indication of what is missing.|If booking succeeds and invoice times out, report booking facts and defer any conclusion requiring the invoice.
+A per-read timeout bounds individual work; an overall deadline controls the user-visible wait.|Give each fake read a short limit and measure elapsed time against the advertised overall bound.
+Concurrency can reduce delay while adding error-handling complexity. Compare it with simpler alternatives.|Measure the same fixtures sequentially and concurrently, then consider which inputs would be safe to cache.
+
+Approval flows separate proposal, review and execution. Specify which role may do each.|A requester proposes a dummy change. A reviewer may approve. Execution is allowed only for the approved revision.
+Treat free text as data. The backend decides which tools and actions are allowed.|A synthetic note can ask the model to ignore policy. Pass any proposal through the same fixed allowlist before the mock action.
+Test actions as well as displayed states. An unapproved request should cause no write.|For missing approval and denial, inspect the mock service and verify zero calls. Approve one case and verify one effect.
+Bind approval to an exact proposal version so edits require a new decision.|Approve amount 100, then edit the proposal to 120. The old approval should fail for the amended version.
+An approval demo should make both success and refusal traceable.|Record actor, case, approval ID and one mock effect. Show a denied case next and confirm it has none.
+
+A workflow’s invariants describe states or relationships that must always hold.|A completed case has a decision and its event ID cannot be reused to create another effect.
+Decision provenance should connect model and tool versions to the actual source evidence.|Store prompt version, schema version and selected source IDs. Open the decision later and reconstruct its inputs.
+State and audit history should be committed together when both describe one decision.|Force a failure between updating status and appending the audit row. Neither change should persist.
+A restart can reload work that remains pending. Durable completion markers prevent replay of finished actions.|Stop after one case completes while another is queued. Restart and ensure only the queued case continues.
+Retention defines what data survives, for how long and how it can be removed.|Set separate lifetimes for synthetic audit metadata, transient inputs and terminal case artifacts. Verify one cleanup rule.
+
+An MCP tool offers a callable operation, a resource exposes data and a prompt supplies a reusable interaction template.|Expose booking lookup as a tool because the client needs to supply an ID and request an operation.
+A minimal MCP server can expose a typed read-only function over local stdio.|Register get_booking for synthetic records and use a local client or inspector to call it.
+Test the tool’s contract at its boundary, with existing and nonexistent data.|An invalid ID argument may be rejected by the schema. A valid but absent ID should yield a clear missing record.
+Discovery and execution are different operations. A client lists tools and chooses a known name and argument shape.|Print the tool list, locate get_booking and call it with one fixture ID.
+Document which components enforce transport safety, identity and record access.|A local stdio prototype has a different trust model from a remote shared server. Draw both scopes before proposing remote use.
+
+An event envelope carries routing and tracing fields alongside the business payload.|An operation.updated fixture can include id, source, time and type. Distinguish envelope validation from payload validation.
+Dispatch uses explicit mappings from event type to supported handlers.|Route case.opened to intake. Reject unknown types without invoking the model or modifying case state.
+An out-of-order event should not overwrite a newer recorded decision.|Process version 3 before version 2. Keep version 3 and leave an observable stale-event outcome.
+A terminal failure record preserves enough context for operator triage or controlled replay.|Store event ID, type, attempt count and reason for a malformed local fixture. Show how to inspect it.
+Replay should be explicit, traceable and safe against duplicate effects.|Fix a synthetic failed event, reprocess it once and check that previously successful events still caused only one effect.
+
+A scenario matrix covers ordinary, ambiguous, missing-evidence and approval-required decisions.|Label one expected recommendation and the allowed side effects for each of eight fixtures.
+Different dimensions catch different failures. Weight policy breaches separately from answer wording.|A correct refund recommendation can still fail policy if it tries to execute without approval.
+Tests of the scorer prove bad outputs are detected by the intended metric.|Seed one fabricated claim and a separate prohibited action. Verify each lowers its corresponding score.
+A small local load test connects concurrency to observed latency and errors.|Send a controlled batch to your own mock service and report concurrency, request count, p95 and failures.
+Reliability review should link each known failure to a practical next action.|If two of eight ambiguous cases invent facts, name the case IDs and prioritize the change most likely to prevent recurrence.
+
+Structured logs make matching fields across components easier than searching prose.|Record request_id, case_id and outcome in a consistent structure. Leave synthetic payload text out.
+Instrument outcomes at the model boundary where latency and error type can be observed directly.|Capture duration and outcome separately for success, timeout and refusal using fixture calls.
+Diagnostic tests can confirm both presence of useful fields and absence of confidential data.|Assert a request ID is present, then fail the test if a dummy private note appears anywhere in captured logs.
+A trace groups spans and shows relationships between calls.|Use a parent request span with child spans for booking and invoice reads, then locate one slow child.
+Choose one alert with a clear owner and first action that matches the measured failure.|A spike in timeouts tells the operator to inspect traces for the failing dependency before touching unrelated services.
+
+Trust boundaries show where actors, services and data have different permissions.|Draw API, database, local tools and provider. Mark where project IDs are checked and which service can approve a change.
+Explicit fallback behavior protects work when evidence or dependencies fail.|If the provider is down, keep the case pending and show the operator which step can be resumed.
+Isolation tests should cover all routes that reveal state, including lookup, job status and audit history.|Two fixture users can each access their own project while a request for the other project's case gets a safe denial.
+Resilient systems place limits on retries and persist recoverable work.|Turn off the stub, observe bounded attempts and verify the accepted case is still visible after restart.
+Risk notes connect a failure mode, mitigation and remaining ownership.|List duplicate effect, missing evidence and provider outage. Record which test supports each mitigation.
+
+Per-case cost should use a consistent price unit and count all attempts.|Add input cost and output cost for a fixture using per-million prices, then divide total operational cost by successful reviews.
+Prompt-size experiments need equal test cases and scoring across variants.|Run the full and reduced prompts on identical cases. Compare token sizes and note any lost policy grounding.
+Use decimal amounts for financial calculations and test a result you can reproduce by hand.|Multiply quantities and rates as Decimal values from text. Assert an independently calculated total and rounding rule.
+Time assisted work including review and recovery, which are part of the operator experience.|Compare a paired set of manual and assisted cases. Report median, sample size and slowest meaningful outlier.
+A recommendation should say which conditions make the approach worthwhile.|Measured review time falls while acceptable outcomes stay stable. Note the test result or cost change that would alter the decision.
+
+A quick-start should let someone start and recover the app from a clean setup.|List prerequisites, model-free startup, synthetic data and one verified recovery command.
+Communicate uncertainty by showing evidence and giving the operator a safe choice.|A missing invoice can produce “needs review” with observed booking facts and a request for the specific missing record.
+A demo check needs to exercise real entry points and reproduce an observed result.|Start clean, submit the synthetic case, inspect the proposed action, approve and verify the stored outcome twice.
+A failure rehearsal reveals whether recovery instructions match what an operator sees.|Cause a synthetic provider timeout, follow the documented steps and show the operator can keep or hand off the pending case.
+Actionable feedback describes what happened and where, plus how a change affected it.|If the operator misses the approval state, add a visible label and see whether they find it on the next attempt.
+
+A release contract states supported behavior, response boundaries and known failure outcomes.|Show the expected lookup success, unknown-case response and rejected approval with a runnable check for each.
+A backend policy review verifies authorization at the decision boundary.|Use mock missing, denied and expired approvals and prove the action stub is untouched.
+Reproduce an injected failure, narrow it with tests and check the smallest fix.|Follow a worker complaint to the tool response mapping, verify the wrong field and add a regression fixture.
+Document the exact release version and confirm it starts with isolated synthetic data.|Run the tagged image, check readiness and record the preceding tested tag for rollback.
+A technical demo ties the workflow and approval model to user value and observable evidence.|In five minutes show the operator problem, one case, an approval gate and measured outcomes.
+
+Discovery questions should ask about real past behavior and available evidence.|“Walk me through the last reschedule” is more useful than asking whether a hypothetical automation would be nice.
+Choose deterministic logic for explicit rules and model assistance for uncertain interpretation with review.|Calculating amounts from a known rate can be rules-based; categorizing messy notes may need reviewable suggestions.
+Acceptance criteria turn the tutor's need into specific observable conditions.|A schedule change persists and shows a conflict when a second lesson overlaps. Include the incomplete-input case.
+A deployment diagram identifies stored data, external dependencies and ownership borders.|Draw the tutor UI, data store and any optional provider. Mark which input could leave the machine.
+A baseline allows later comparisons against the old way of doing the same work.|Time three attempts and count mistakes. Label role-play or synthetic estimates and don't present them as observed customer data.
+
+A useful interface states inputs, outputs and clear outcomes when data is missing.|A scheduling request might specify tutor, time and duration, return a confirmation and explain a conflict or missing time.
+A model-independent path makes the demo and the core product easier to verify.|Use stored fake suggestions for testing and deterministic behavior for a known booking rule. Choose what falls back if live review fails.
+Map business acceptance criteria to the best test layer for each behavior.|A timing rule gets unit cases, a saved change gets an integration check and the tutor workflow gets a user acceptance script.
+Plan changes based on existing data and choose a rollback approach before migration.|Add an optional note to an existing record, check a legacy fixture still reads and test the backup restore.
+Scope decisions should reflect time, value and what remains uncertain.|Ship reschedule confirmation, postpone complex analytics and test whether the tutor can finish the core task unassisted.
+
+A core business function should implement the common rule with predictable boundary and invalid behavior.|For time-slot overlap, test adjacent intervals, a real overlap and a zero-duration booking before attaching the UI.
+An AI contract limits what the model can propose and makes the application responsible for validating it.|Reject a suggestion that omits the proposed time or claims an outcome without an allowed evidence field.
+A critical-path test crosses the entry point and checks a meaningful persisted result.|Submit a synthetic change and reload it via the app rather than assuming a successful response proves saving worked.
+A durable result survives process restart. Repeated submission behavior should be intentional.|Save one request with an ID, restart and submit the same ID again. Check the documented duplicate outcome.
+A timed walkthrough can reveal the longest step without guessing about the user's experience.|Record input, time to completion and output, then choose the highest-friction step to address.
+
+Task navigation should make the next action visible and keyboard reachable.|Start at the form, move through fields and submit with Tab and Enter. Check persistent focus indicators.
+When a suggestion is uncertain, show the evidence and allow correction or decline.|For an ambiguous note, display the inferred category with its source and a way to choose another or skip it.
+A user acceptance script describes a goal and observable outcome without implementation details.|Have the tester reschedule an existing lesson, reopen the list and confirm the displayed time actually changed.
+A recoverable error keeps user's work and says what they can do next.|Simulate a temporary request error and verify the form values stay intact when a retry is offered.
+Feedback is most useful when tied to an observable obstacle and the change that addressed it.|If the tutor missed the save confirmation, add a status and ask them to repeat the workflow to see if it helps.
+
+An ownership matrix lists categories, people and allowed actions.|Specify who may read tutor notes, update lesson time, export records and delete a profile. Include trainee roles if applicable.
+Favor the smallest provider input that can solve the task and capture it in a synthetic test.|If categorizing availability, include a sanitized time note, not contact details or unrelated lesson history.
+Access tests exercise the real boundary the app claims to provide.|For multiple users, try fixture records across projects. For a local app, verify loopback binding and file-access assumptions.
+A backup is proven only when you can restore it to a separate environment and query the expected records.|Copy a synthetic dataset, restore it to a new location and compare counts and one representative row.
+An architecture decision connects storage and provider choices to the tutor's practical and privacy needs.|State whether the app runs locally or remotely and which owned data crosses each boundary.
+
+Consistency rules define which relationships are permitted in stored data.|A result must belong to an existing task. Try a valid row and one referencing a nonexistent parent.
+An offline fallback should preserve usefulness or clearly escalate when a model-dependent step cannot proceed.|Display saved task facts, allow a human decision and label the suggestion unavailable.
+Failure-path tests exercise duplicate inputs, failed writes and unavailable providers in controlled fixtures.|Simulate each failure and verify the result count, error state and next recovery action.
+A restart exercise tests whether pending and completed work return to expected states.|Save one case in each state, restart and inspect both. Confirm the completed task is not replayed.
+Runbooks should link symptoms to actions and verification with a named operator role.|For missing readiness, check the database; for duplicate case, inspect its existing ID before resubmitting.
+
+A pilot sample should reflect representative tasks with defined boundaries.|Choose five ordinary and difficult scenarios; use the same event to start timing each version.
+Outcome categories need observable definitions so later reviews classify borderline results consistently.|A case that needed one manual correction can count as success with correction rather than plain success.
+Paired comparison uses the same cases to compare existing and proposed workflows.|Record time and quality for each case. Include correction time so the new method is not unfairly favored.
+Latency and model usage should be tied to observed cases and include units and sample size.|Report median and slowest latency of the pilot batch. Record real usage only when a provider was called.
+A pilot decision combines evidence and what remains unknown.|Report two measured outcomes and one limitation, then decide which pilot action those results justify.
+
+Reliable setup starts from a clean environment and documents prerequisites and observable verification.|Start the approved version, check one health or readiness result and run a representative end-to-end task.
+Treat live model configuration as optional where the workflow allows and verify the fallback.|Run once with no key, then use a fixture or authorized call. Check each path gives a useful outcome.
+Run the critical suite from a clean checkout to verify release requirements independent of your workstation state.|Capture the version, setup command and results for acceptance, failure and recovery checks.
+A supervised walkthrough shows where the operator hesitates or misinterprets information.|Let the tutor or proxy control the main task. Ask what they expected at the first unexpected step.
+A pilot release needs a known version, evidence and a tested rollback route.|Tag the build after a clean acceptance run and keep the version and post-release check visible.
+
+A design sketch shows data ownership, request boundaries and where rules are enforced.|Mark which component checks the scheduling invariant and which steps rely on a model response or background job.
+Defend model choices using measured outcomes, limitations and fallback behavior.|Explain one benchmark improvement, one labeling weakness and the check you would add next.
+Capacity estimates need a measured baseline and explicit assumptions about work per request.|Scale the expected traffic by ten, then identify whether request latency, storage or provider limits should be checked first.
+Adding customers requires data isolation and operational clarity, including how incidents and deployments are handled.|Show how two projects stay separate and why you chose shared or separate infrastructure.
+A design defense links a choice and trade-offs to concrete evidence.|Explain the main decision in five minutes, name one alternative and say which new condition would change the decision.
+
+Deterministic transformations define stable output for duplicate and out-of-order input.|Sort or choose by timestamp, break ties consistently, group and test empty data and repeated record IDs.
+Precision and recall have different denominators. Explain the result in plain language.|If two of four shown items are relevant and three are expected, precision is 2/4 and recall is 2/3.
+A small failing test makes a code review observation reproducible.|If grouping drops one duplicate unexpectedly, create a fixture that shows what the correct record should be before editing.
+Tracebacks show the error location and call history. Reduce the program until one input reproduces it.|Follow a missing-key failure from the failing call back to the fixture and validate the intended boundary fix.
+Timeboxing lets you practice picking the next useful step under pressure.|Start by stating expected inputs and outputs. Implement the core behavior, run edge cases and write down remaining work.
+
+A case study starts from a specific person and friction rather than a tool list.|State who reviewed synthetic QA stories, what slowed the work and how the project measured a better outcome.
+Show AI decisions with paired evidence, failure behavior and scope limits.|Link a frozen evaluation set, one improvement and a case where fallback or human review mattered.
+Engineering claims are stronger if someone else can reproduce them on a version you identify.|Point to a tagged release, exact test commands and the architecture or logs that support the claims.
+A short demo lets viewers see an outcome before examining implementation detail.|Lead with the user task and evidence, then show one decision boundary or error recovery before the timer ends.
+Experience bullets connect your contribution to observed outcomes and evidence.|Describe the workflow you built, the reliability check you implemented and the measured impact with honest scope.
+
+Mock discovery should seek observable prior behavior, uncertainty and who can decide.|Ask a role-play customer to describe the last failure and confirm which output would change their process.
+Compare implementation choices using value, maintenance, reliability and evidence.|A deterministic workflow might be faster to operate, while an AI-aided intake handles ambiguous notes with human review.
+Rollout criteria define what evidence is needed to proceed, who responds and when to roll back.|Choose a pilot threshold, an operator role and a tangible rollback trigger tied to the workflow.
+A late privacy constraint should change architecture or scope explicitly.|If one data category must remain on-device, revise the provider boundary and note the impact on the pilot.
+A handoff should tell the audience how to run the solution and what decision you still need.|Brief a mock customer on value, limitations and next choices. Capture their questions and revise one concrete point.
+
+A clean capstone run is the final test of whether a peer can reproduce the workflow.|Use a fresh profile, run setup and acceptance checks and report the version that actually ran.
+Defend AI use with cases where it helped and boundaries where a fixed rule or person did better.|Show one useful classification, an unsupported suggestion and the relevant review decision.
+Independent work shows that you can deliver a small new behavior and verify it yourself.|Pause assistance, add a small fixture-driven capability and explain the edge case that shaped a test.
+Customer evidence should distinguish pilot measurements, feedback and actual deployment state.|State what the tutor or proxy saw, what was measured and which limitations remain before wider use.
+Use readiness evidence to choose what to practice for the roles you care about.|For FDE and two adjacent roles, name one proven skill and one gap with a practical next exercise.

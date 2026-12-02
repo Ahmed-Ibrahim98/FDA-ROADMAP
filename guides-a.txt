@@ -1,0 +1,155 @@
+Variables give text and numbers names you can reuse. Convert the hourly rate to a price for the duration before printing.|A 30-minute lesson at 240 cents per hour costs 120 cents. The lesson name is text and the numbers are integers.
+An effective prompt defines the task, exact rule and requested output. Ask the model to flag missing policy details.|For free cancellation at least 24 hours ahead, ask for cases at 23:59, 24:00 and 24:01. Subtracting a fee at 24:00 conflicts with the rule.
+An assertion checks a condition that should be true. Work out the expected result independently before running the code.|The check assert 15 * 240 // 60 == 60 passes. Compare to 61 instead and Python raises AssertionError. Use a 180-cent hourly rate in today's 1- and 61-minute cases to keep them in whole cents.
+A function takes named inputs and returns a result. Validate duration before doing arithmetic so invalid input has a predictable outcome.|A parking function can raise ValueError for zero hours and return hours × rate otherwise. The caller can print the returned amount or compare it.
+JSON is text for exchanging data. json.loads turns it into Python values so your function can use them.|Parsing {"room":"A1","seats":4} gives a dictionary. Its seats key holds the integer 4, which you can add to another seat count.
+
+Validate fields in order: present, correct type, allowed value. Then call the pricing function.|The text "90" may look like 90, but strict validation rejects the type. True also needs care because bool subclasses int in Python.
+A schema checks shape. Separate business checks verify the result against the rule.|A case with id, input and expected can still promise a free ride incorrectly. Try removing expected, then change its value in a separate fixture.
+Parametrization runs a test for every input and expected-outcome pair in a table.|Name the blank, missing and whitespace-only ID examples so the pytest failure names the case that broke.
+Catch an exception where you can meaningfully respond to it.|A missing closing brace raises JSONDecodeError. A valid object without an ID should pass parsing and fail validation with a different message.
+Git commits record staged changes. Ignore local secrets before staging or committing.|Put .env and .venv/ in .gitignore and use git check-ignore .env with a dummy file. A file already tracked needs separate handling.
+
+HTTP exchanges a method and path for a status, headers and a body.|GET /health might return 200 and JSON. With the local FastAPI server running, use the {{shell}} command below to inspect its response headers.
+A provider boundary converts application data to a request and the reply back into local data.|A fake assistant message in a saved fixture lets the same response parser run offline. Keep the authorization header out of the fixture.
+TestClient runs requests against the app within pytest, without a separate live server.|Use client.post with json=valid_fixture. Check the status and quoted cents, then send an invalid body and check the 422 fields.
+Put pricing in an importable module and let each entry point handle its own output.|cli.py can print quote_cents while api.py wraps it in JSON. Both use the same rule. Put CLI execution under a main guard.
+A virtual environment isolates one project's dependencies. A requirements file allows a fresh setup to repeat the install.|Run the three commands below from the project folder to create the environment, install requirements and run the tests with the same interpreter.
+
+Stable acceptance criteria IDs connect tests to the specific behavior they protect.|R-02: Given a positive duration, when I ask for a quote, then I see a price in cents. Attach R-02 to the test that checks the unit.
+Treat an AI suggestion as a candidate and compare its claims with the written criteria.|If the suggestion defaults bad duration to 60 minutes while R-03 says reject it, cite R-03 and revise or discard the case.
+A controlled code mutation proves that a test catches a particular mistake.|Switch to a hard-coded rate temporarily. A test using a second rate should fail for the amount, not for an import error.
+argparse supplies help and handles missing command arguments. The file-opening logic handles invalid paths.|A positional argument named fixture gives you --help by default. Try no argument and a nonexistent filename, which fail at different stages.
+A runnable handoff states prerequisites, commands and expected results.|From a fresh shell, install dependencies, run pytest, start the API and make one good and one invalid request using only your README.
+
+A typed output model rejects unexpected values before the app uses them.|A case with no actions raises an error pointing to actions. A case with valid fields but an invented rule still needs a semantic check.
+Structured output requests a JSON schema from a model. A local validator can check the same schema in fixtures.|A rule ID R-99 may be a valid string. Check it against current story IDs after parsing the response.
+Fixtures supply repeatable test setup. Function scope avoids mutation leaking across tests.|One story fixture can support a success test and a missing-field test. Each starts with a fresh copy.
+Dependency injection lets the caller select a real or fake provider.|Pass a fake callable to generate_cases. Have it record the inputs while returning a known case, then assert both.
+A timeout bounds waiting and should become a recognizable application error.|Make a fake provider raise TimeoutError. Show a useful response while keeping the submitted story available.
+
+Define the numerator and denominator of a score before looking at results.|If four rules are required and three are correctly covered, coverage is 3/4. Duplicating a case for one rule changes nothing.
+A labeled example records expected behavior independently of generated results.|A story saying “regular customers” without defining who qualifies should get a needs-clarification label.
+Compare rule IDs and outcomes so harmless wording changes do not alter the score.|Two paraphrases can both cover R-04. A case claiming zero minutes is allowed should fail even with the correct ID.
+JSONL puts one JSON value on each line. That lets you isolate a bad case without losing all the others.|Use enumerate starting at 1 so a malformed fixture can be reported as line 3. Give valid records stable case IDs.
+Hold cases and metrics constant when comparing prompts. Change one thing that explains any difference.|Compare two fixture sets for the same case IDs. Note that Q04 clarifies a policy but Q02 loses a rule reference.
+
+fetch can return a response for HTTP errors. Inspect response.ok before treating the body as a successful result.|A 422 response can contain valid JSON explaining a missing field. Render that explanation instead of a case list.
+A grounded claim is supported by the actual text of a specific source rule.|A cancellation deadline does not tell you which card gets refunded, even if a generated case cites the deadline rule.
+Role and label locators identify controls as a user would. Browser assertions can wait for output without a hard-coded sleep.|Fill a field by its Story label, click the submit button by role and expect a fixture case ID to appear.
+Each submission has visible loading, success and failure states. Keep input available if recovery is needed.|Block repeated clicks while pending, then re-enable submit in finally. Preserve the textarea if the server returns an error.
+A keyboard user should be able to reach controls, see focus and learn that work has completed.|Tab to the field and submit button. A live status region can announce completion without moving focus unexpectedly.
+
+A good demo fixture lets a viewer recognize correct behavior and see how uncertainty is handled.|Give a story three numbered rules and one undefined term. Expect traceable cases and one clarification.
+Shape checks and factual checks defend different boundaries.|Missing actions should fail shape validation. A case citing a nonexistent rule should fail the separate evidence check.
+Unit tests exercise rules; API tests exercise contracts; browser tests exercise user behavior.|For missing input, check the validator, the API response and the preserved form text at their respective layers.
+A comparison report describes specific changes as well as headline scores.|Case Q04 gains an appropriate clarification while Q02 loses a rule. Report both when choosing a prompt.
+A tag gives someone a version they can reproduce. Release notes show how to run it and what to expect.|Tag an offline demo only after running it cleanly. Document the fake provider, evaluation command and known gaps.
+
+A primary key identifies a row and a foreign key links it to another record. SQLite enforces foreign keys when enabled for the connection.|After PRAGMA foreign_keys = ON, try writing a case for a nonexistent story. The relational constraint should reject it.
+Provenance helps a reviewer recreate how a result was produced.|Keep prompt version, case ID and provider mode for each run, without including credentials.
+Isolate database tests with a fresh file and schema for each test.|A tmp_path fixture can create one SQLite file per test. Close the connection on teardown to avoid Windows locks.
+Query parameters separate data from SQL syntax. Values stay intact even with punctuation.|Bind ("Sam's booking",) to a placeholder, then read it back exactly. The comma makes it a one-item tuple.
+Transactions apply related changes as a group.|Write a story and the first case, then force the second case to fail. A fresh read should show neither partial write.
+
+A left join preserves stories with no matching cases. Count the matched ID rather than every joined row.|Stories with two, one and zero cases give counts 2, 1 and 0 using COUNT(cases.id).
+Review decisions need observable definitions so multiple reviewers can apply them consistently.|A correct rule maps to accepted, a wrong expectation to rejected and unspecified policy to needs clarification.
+Several related rows can multiply a result unexpectedly. Test for exact identities rather than a total alone.|A case tagged twice can appear twice when joining tags. Assert the case ID list contains the case only once.
+Validate filters up front and order results predictably before paginating.|Sort by timestamp then ID so two cases created at the same time don't change page order.
+Review UI should make the case state and original source rule easy to inspect.|Show pending and R-03 beside a proposed case and give a way to open R-03. Use visible text as well as color.
+
+An image packages files and runtime; a container is a running instance. Publish a port for a local client to reach it.|Build a tagged API image, run it with a port mapping and confirm /health responds.
+Exclude local secrets from the Docker build context. Inject dummy secrets at runtime for the exercise.|List .env in .dockerignore, pass a dummy config at startup, then check it isn't present in image configuration.
+CI rehearses setup and tests in a clean environment. Use the same Python module and arguments locally to make failures easier to reproduce.|Choose Python, install requirements and run {{python}} -m pytest -q with the local interpreter. Use python -m pytest -q in CI after setup-python selects the runner's interpreter.
+A mounted volume can retain data after a container is recreated. Write the database inside the mount.|Save a fixture, recreate the container using the same named volume, and retrieve the same record.
+A recovery test needs a diagnosed failure and a verification of what came back.|Inspect logs after starting with a deliberately bad config, run with corrected settings, verify health and read a fixture row.
+
+Workflow maps describe actor, action, evidence and handoff.|A writer submits a criterion; QA reviews cases; a lead approves a regression set. A rule ID travels between them.
+Categorize errors to find patterns, then connect each category to a different possible fix.|Label a missed rule, invented behavior and malformed output separately. Keep the case IDs with the totals.
+A compact regression suite guards important behavior and fits a normal run.|Select a grounded case, unsupported claim, invalid input and provider failure. Time an offline run.
+Failure demos prove what an operator can see and recover.|Have a fake provider time out after a story is saved, then verify the same story can still be retried.
+An ADR captures context, the choice and consequences of that choice.|Explain why fake models serve automated tests and how live provider checks can expose differences fixtures won't.
+
+A release threshold defines what evidence is needed before calling a version ready.|Require critical tests and a successful recovery from a fake timeout. Document minor gaps separately.
+Compare old and new workflows on matched tasks. Include review time when using the assistant.|Time one synthetic story manually and through the tool plus review. Record the small sample size and ordering effect.
+Reproduce, hypothesize, isolate and verify. Begin with the smallest case that shows the failure.|When the API gives a zero quote, inspect the fixture, pricing output and response mapping for the first mismatch.
+A short demo needs one problem, a working workflow, a failure boundary and a measurable result.|Budget one minute for context, two for the workflow, one for recovery and one for measured impact.
+A portfolio case study pairs engineering choices with concrete evidence.|Save a tag, a small architecture diagram, measured review times and one known limitation.
+
+Store changes as distinct revisions linked to a stable source ID.|Story S10 has v1 and v2. Looking up v1 must reproduce those older criteria after v2 arrives.
+Ingestion policies decide which events create changes, do nothing or mark a source unavailable.|A changed criterion creates v2, a duplicate event adds nothing, and archived sources follow a documented visibility rule.
+Migrations change existing data safely. Test with a populated older schema.|Add provenance to revision rows and verify old fixture IDs survive the upgrade.
+Constraints enforce reliable rules for every database caller.|A unique story_id plus revision prevents duplicate v1 rows while accepting v2.
+Compose puts services on a shared network and supplies runtime config per service.|Use the database service name as the host from the API. Wait for readiness and read one synthetic row.
+
+Chunk requirements at meaningful boundaries and retain version and source references.|Split R01 and R02 into separate searchable passages. The result should identify the original criterion.
+Embedding similarity is a numeric relevance signal, not proof a passage answers the question.|Compare a booking-deadline passage with an invoice passage using same-dimension vectors and cosine similarity.
+Determinism allows repeated imports to have predictable identities.|Import twice, change only R02 and check which IDs and revision references remain stable.
+Keyword search provides a fast baseline and handles exact identifiers well.|An exact R21 query should find that record, while a deadline keyword query can return a generic distractor.
+Labeled queries pair questions with sources that genuinely answer them.|Give each query expected IDs and a reason. Include an ambiguous query with multiple useful sources.
+
+Recall at K divides relevant items retrieved in the top K by all expected relevant items.|Expected A and C; results A, B, D. Recall@3 is 1/2. Deduplicate results and define behavior for empty labels.
+Versioned embeddings record model and dimensionality alongside vector data.|Reject a vector with the wrong length before ranking. Keep new model versions distinguishable.
+Paired evaluation holds questions and labels fixed while swapping ranking methods.|Record both top-three results for Q02 before calculating the two recall scores.
+Ambiguous questions can match several sources equally well.|If two booking classes have different deadlines, surface both rules and ask which class applies.
+Evidence-based design compares quality with cost and maintenance.|A keyword method may win on exact rule IDs while embeddings find synonyms. Cite fixture rows to justify your choice.
+
+Explicit response states make insufficient evidence a legitimate outcome.|A supported response needs source IDs. An insufficient response can contain a clarifying question and no factual conclusion.
+Supply only selected passages and preserve their IDs when generating.|Pass R01, R04 and R06 with text. Ask for a reference for each factual claim and capture the selected inputs.
+A source can exist and still fail to support its associated claim.|A citation about refund eligibility does not support a claim about refund timing. Test that alongside a made-up source ID.
+Precedence policies account for version, time and authority.|If v2 applies to new bookings, the booking date may be needed before choosing between conflicting sources.
+A checkpoint demo proves the supported, insufficient and conflicting cases independently.|Freeze three fixtures with exact source revisions and record expected outputs and rerun commands.
+
+Contracts document the accepted fields, versions and error outcomes of an integration.|A StoryEvent requires source_id, revision and an allowed status. Unknown status can return a field-level validation error.
+Normalize external terminology at the boundary and specify behavior for missing mappings.|Map “Ready for QA” to ready_for_review. Route unknown statuses to a defined review or rejection policy.
+Different integration failures need distinct application outcomes.|Test a local stub returning successful content, 404 and invalid JSON. A success status with broken JSON is a content error.
+A read-only adapter exposes the smallest useful interface to the local app.|Implement get_story against a stub, capture its requests and verify it did not try to write to the source.
+Version adapters make field changes explicit.|Read summary for v1 and title for v2, normalize to one field and reject unsupported numeric versions.
+
+A webhook sends events to your application when another service observes a change.|A synthetic story.updated event carries E001. Acknowledge delivery separately from whether processing completed.
+A signature over raw bytes checks that the fixture matches what its sender signed.|Sign a local fixture using a dummy shared secret, then verify its bytes before parsing and compare digests safely.
+Idempotency means a repeated event causes no extra business effect.|Submit E001 twice and check one stored revision. Durable uniqueness protects against concurrent attempts.
+Persist verified work before acknowledging it so a later worker can recover it.|Save E001 as pending, acknowledge and let the worker mark it complete. Simulate a restart before processing.
+Use bounded retries for transient problems, then expose the final error for review.|Fail once and recover on the second try. Use a persistently failing fixture to prove the retry budget is enforced.
+
+Authorization scopes an operation to an actor, role and record.|A reviewer with access to Project A should not see B’s stories, even when both users have the same role.
+Scope candidates before search ranking or data enters the model context.|Seed two similarly named requirements in separate projects and inspect the source IDs provided to the model for one user.
+Authentication identifies a caller. Authorization checks what that caller may do.|A missing identity can yield 401. A known user without access can yield 403 or your documented 404 policy.
+Separate permission decisions from route and token parsing so each has a clear test boundary.|Test can_review(actor, story) directly for two projects and also exercise the actual API route.
+Audit events track what happened without copying unnecessary source contents.|Record actor, project, case and decision, then assert dummy private notes are absent from the captured event.
+
+A duplicate shares the failure, conditions and expected behavior, not just a keyword.|Two reports with the same expired payment at checkout may be duplicates. A cancellation that mentions payments is a lookalike.
+Ranking evidence gives a human a reason to inspect one candidate before another.|Show both source IDs and matched symptoms. A candidate with the same workflow and assertion should outrank the keyword-only match.
+Precision measures correct suggestions as a fraction of all suggestions.|Three true duplicates among four suggested pairs gives 0.75 precision. Keep a separate view of missed pairs.
+Store review decisions with evidence while preserving the original records.|Record that A duplicates B with actor and reason, and confirm both fixture reports remain queryable.
+An end-to-end checkpoint can demonstrate ingest, scoped search and human review in one sequence.|Ingest A and B, retrieve both as the right actor and record a decision. Run a separate isolation check as another actor.
+
+Job states specify which transitions are allowed and when a new attempt is recorded.|queued to running to succeeded works. A succeeded job should not simply become running again.
+Attempt records explain why a job stopped and what work it used.|Record one timeout, one transient failure and one success with latency. Use fixture token counts for offline testing.
+Atomic claims make competing workers agree on who owns a job.|Update the claimed row only if status is queued. A second worker should update zero records.
+Status routes expose progress without making clients wait for completion.|Return J03 and a status URL, then poll. Apply the same actor and project checks to status as to the original work.
+Runbooks help distinguish active retry, exhaustion and operator recovery.|Record attempt, error type and next retry time. Show how those fields direct an operator to wait or intervene.
+
+Versioned fixtures describe assumptions about integrations.|An upstream revision field expected to be numeric should fail a contract test if a frozen fixture changes it to structured text.
+Stubs cover success, refusal and timeout without network or secrets.|Have a fake return each outcome and assert the result category at the adapter boundary.
+CI should establish dependency readiness before running migrations and adapter tests.|Start a temporary database, wait for readiness, apply migrations and preserve migration output before running tests.
+Diagnostics should identify the fixture, version and observed behavior.|A CI failure can include the triggered contract case and the offending field without dumping secrets or private content.
+Time the suite before changing it. Identify setup versus actual test runtime.|Use pytest --durations=5 to find a slow test, then compare equivalent runs after a targeted adjustment.
+
+Configuration should be supplied per environment and fail early when required values are missing.|Start a synthetic staging profile, remove the database setting and confirm an actionable startup message.
+Costs need count, unit rate and number of attempts.|For 1,000 input and 200 output tokens, convert each count to millions before applying per-million prices.
+Liveness and readiness answer different questions about a deployed service.|With the database down, a live process can respond to /health while /ready signals it cannot serve work.
+A staging rollout should use a specific image tag and isolated fixtures.|Start the versioned images in Compose and record how an operator can distinguish them from the prior release.
+Rollback is a documented change back to a known version with verification afterward.|Replace a failing staging tag with the prior tag, rerun readiness and execute a real acceptance request.
+
+Correlation IDs connect logs and persisted results across application components.|A request ID in an API response should match the one in worker logs and the outcome record.
+A monitoring score should link to individual examples so regressions can be investigated.|If supported answers drop from seven to five out of eight, identify which two case IDs changed and why.
+Tail latency describes slower experiences that averages can conceal.|Sort elapsed times, report p50 and p95 with units and include sample size and maximum.
+Use observed evidence to distinguish the dependency failure from downstream symptoms.|Simulate a provider timeout, follow the request ID and rerun the same request after restoration.
+A useful threshold names a time window, an owner and a first action.|When p95 exceeds a stated bound on the fixture batch, the operator checks trace timings before changing system settings.
+
+A release criterion should name observable behavior and how to prove it.|Link ingestion, grounding, project isolation, evaluation and recovery requirements to runnable checks.
+A final comparison reports regressions alongside wins and keeps inputs fixed.|If a new method finds synonyms but loses exact matches, show affected cases and explain your release choice.
+Independent debugging tests your own way of tracing a problem.|Pause AI, follow a failing fixture from reported field to adapter, reproduce locally and keep a regression test.
+A handoff lets an operator start, check, diagnose and roll back the version.|Include the startup command, readiness URL, one request-ID log example and the previous stable tag.
+A portfolio case study connects user workflow, decisions and measured outcome.|Show review time or retrieval coverage alongside an error-rate metric, and name the limits of the fixture data.

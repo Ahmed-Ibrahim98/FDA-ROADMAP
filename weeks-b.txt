@@ -1,0 +1,181 @@
+Map an operations workflow|Choose one bounded operations workflow with measurable success.|A stakeholder or role-play can identify the trigger, manual approval and expected outcome.
+Define the workflow boundary;discovery;Map a fictional transport refund review from request to human decision.;Show trigger, owner, two inputs and an explicit stop point.
+Choose what AI should decide;eval;Identify which observations need interpretation and which rules should be deterministic.;Show two examples of each and one deferred decision.
+Test workflow states;param;Create a table of states and expected next state given an event.;Show a valid and invalid transition.
+Build a thin prototype;fastapi;Accept a synthetic case and return the next action recommended by your rules.;Show approved inputs create a recommendation and missing inputs request clarification.
+Set baseline metrics;discovery;Define elapsed time and decision accuracy for a manual baseline.;Show a measurement plan and one sample measurement.
+
+Call tools with contracts|Let a model propose calls to a read-only synthetic operations service.|The only permitted call has validated arguments and unknown calls fail closed.
+Define a read tool;toolcalling;Specify get_booking with booking ID and a bounded read-only response.;Show the schema and one allowed request.
+Parse a proposed call;toolcalling;Use a saved tool-call response to parse the tool name and arguments.;Show parsed arguments and rejection of an unexpected tool name.
+Test tool dispatch;pydantic;Validate the arguments before dispatch and cover malformed inputs.;Show the tool stub was never called after an invalid argument.
+Return tool results safely;structured;Map service responses into the minimum fields needed for a decision.;Show the model input excludes a dummy private note.
+Explain the sequence;adr;Diagram user request, proposed call, validation, response and final decision.;Show where the application checks policy before executing a call.
+
+Coordinate multiple reads|Combine two independent data sources with bounded error handling.|The application distinguishes a complete read from a partial result and avoids duplicate work.
+Learn concurrency basics;async;Run independent synthetic booking and invoice reads concurrently.;Show duration and output compared with sequential execution.
+Budget model context;prompt;Summarize the two read responses into explicit facts with source IDs.;Show exact fields retained and one dropped field with a reason.
+Test a timeout;param;Use deterministic slow and failed stubs to test partial results.;Show a usable partial response and no fabricated missing facts.
+Set timeout boundaries;async;Apply one deadline per read and one overall deadline.;Show a timeout returns inside the stated bound.
+Analyze the decision;adr;Compare sequential, concurrent and cached reads for this workflow.;Show a trade-off supported by one measured run.
+
+Add human approval|Require a reviewer to authorize a mock change before it takes effect.|The backend prevents action before approval and repeat approval does not repeat the effect.
+Model proposed changes;auth;Define preview, approval and execution records and owners.;Show a role matrix for requester, approver and executor.
+Handle untrusted input defensively;owasp;Treat fixture text as data and check all proposed actions against an allowlist.;Show a suspicious synthetic note never overrides authority.
+Test the approval gate;apitest;Use a fake operator to exercise missing approval, denial and approved requests.;Show the mock service is untouched by the first two attempts.
+Bind approval to payload;hmac;Tie approval to the exact version of a proposed change.;Show edited inputs require a new approval.
+Checkpoint the workflow;adr;Demo two reads, one valid approval, one denied approval and the audit trail.;Show the actor, record ID and exact mock side effect.
+
+Store workflow history|Persist workflow decisions and make state changes atomic.|A restart preserves workflow decisions and duplicate events do not replay state changes.
+Define state invariants;postgres;Represent case status and decision history with explicit constraints.;Show an invalid transition or duplicate event cannot corrupt state.
+Log model choices;eval;Store prompt version, tool schema version and cited inputs.;Show a decision can be reconstructed from persisted identifiers.
+Test transaction failures;sqlitepy;Force a failure between state update and audit append.;Show the entire transaction rolls back.
+Resume pending work;queues;Reload unfinished cases after worker restart and avoid reapplying completed changes.;Show an interrupted and a completed case behave differently.
+Explain history retention;discovery;Define which synthetic records to retain and why.;Show a retention table and one corresponding deletion or archive rule.
+
+Use a read-only MCP tool|Expose a synthetic booking lookup through a minimal local MCP server.|A local client calls one read-only tool with typed inputs and handles a missing record.
+Understand MCP primitives;mcp;Compare tool, resource and prompt using your operations workflow.;Show which primitive fits a booking lookup and why.
+Build one read-only server;mcpsdk;Expose a local get_booking tool over stdio using synthetic fixtures.;Show server registration and one valid response.
+Test missing and invalid records;param;Call the tool with a missing ID and malformed arguments.;Show precise outcomes with no live system connection.
+Connect a local client;mcpsdk;List available tools and call the known lookup from a local client.;Show a captured tool list and one request.
+Write a boundary note;mcp;Document what the transport, tool and client each trust.;Show where authentication and authorization are needed for remote use.
+
+Connect an event stream|Route synthetic operations events to the workflow engine using a stable envelope.|Duplicate delivery is harmless and malformed events enter a visible failure queue.
+Design an event envelope;cloudevents;Define ID, type, source, timestamp and case payload.;Show valid envelopes for two event types.
+Use explicit routing;toolcalling;Map event type to a known handler and keep AI interpretation inside the selected handler.;Show unknown types are rejected before any model call.
+Test out-of-order updates;param;Deliver an older event after a newer event.;Show state is unchanged and the older event is observable.
+Add a dead-letter record;queues;Move terminal failures to a local table with clear retry context.;Show one bad fixture and the resulting inspectable record.
+Write an operator scenario;logging;Document triage and replay of a corrected synthetic event.;Show the corrected event works without duplicating prior writes.
+
+Stress the evaluation suite|Evaluate operations decisions by scenario, evidence and side effect.|A locked suite detects incorrect recommendations and unexpected actions separately.
+Build a scenario matrix;eval;Label ordinary, ambiguous, missing-source and approval-required examples.;Show eight cases with expected decision and action policy.
+Separate scoring dimensions;eval;Score correctness, grounding and policy compliance independently.;Show a result that is correct on one dimension and fails another.
+Test the scorer;param;Seed deterministic examples with false facts and prohibited actions.;Show the intended scoring dimension catches each example.
+Run a modest load test;locust;Use only your local mock service to measure throughput and tail latency.;Show concurrency, result count, latency and any local error rate.
+Checkpoint reliability;adr;Report failed scenarios, operating limits and your next highest-value change.;Show the evidence supporting your choice.
+
+Make logs and traces useful|Instrument the operations app to explain slow and failed decisions.|One success and one failure can each be followed from request through tool and approval.
+Add structured logs;logging;Use consistent names for request ID, case ID and outcome across components.;Show two linked log lines with sensitive text removed.
+Instrument model calls;otel;Capture duration and failure category around the fake or live provider boundary.;Show success, timeout and refusal are distinguishable.
+Test diagnostic fields;pytest;Assert required fields exist and dummy private values are absent.;Show a seeded log exposure is caught by a test.
+Trace tool handoffs;otel;Create spans around independent reads and approval processing.;Show one trace with parent and child relationships.
+Define one alert;discovery;Set a threshold and clear response for a repeated operations failure.;Show owner, evidence source and first mitigation.
+
+Design isolation and resilience|Demonstrate project isolation and predictable behavior when dependencies fail.|A mock user never reads another project's data and timeouts preserve recoverable work.
+Draw trust boundaries;auth;Sketch actor, API, database, tool service and provider permissions.;Show which component enforces project scope at each edge.
+Define fallback behavior;owasp;Make missing evidence or provider failure result in an explicit escalation or pending state.;Show how an operator resumes a case from each outcome.
+Exercise isolation tests;apitest;Verify project-scoped lookup, job status and audit endpoints with two fixture users.;Show allowed and denied access with no cross-project fields returned.
+Simulate dependency outage;async;Disconnect a local stub and show bounded retries and persisted work.;Show elapsed time and what remains recoverable.
+Document production risks;adr;List three realistic failure modes and evidence for how they are handled.;Show one accepted risk with an owner.
+
+Estimate cost and value|Create a business case from measured system performance and workflow effort.|Your estimate shows assumptions, range and cost per successfully reviewed case.
+Define a costs table;groq;Record input and output usage, rate and processing costs using a fixture ledger.;Show one worked example in consistent units.
+Compare prompt sizes;prompt;Measure a shorter prompt against the baseline without changing the eval cases.;Show tokens and quality for the same cases.
+Validate calculations;decimal;Use exact decimal arithmetic for currency and test a known total.;Show manually computed totals match tests.
+Estimate time saved;discovery;Compare measured manual and assisted runs with human review included.;Show median time, sample size and limitations.
+Write a recommendation;adr;Present cost, success rate and constraints in one concise decision note.;Show what evidence would change the recommendation.
+
+Rehearse operator delivery|Make the operations system understandable to a first-time operator.|A peer or role-play can submit, approve, recover and explain a mock case.
+Write a quick-start guide;discovery;Write setup, model-free demo and the most common recovery path.;Show command sequence and expected output.
+Explain AI uncertainty;eval;Present uncertainty and ambiguous source cases in the UI or CLI.;Show an operator sees evidence and knows when to ask for help.
+Test the demo flow;playwright;Automate or script a complete operator scenario with synthetic data.;Show it passes on two clean runs.
+Rehearse a failure;incident;During a demo, simulate the model being unavailable and use the runbook.;Show the operator continues or hands off the case.
+Collect feedback;discovery;Ask a peer or role-play operator for one confusing moment and one missing affordance.;Show a revision tied to the observed feedback.
+
+Ship the operations system|Deliver the third semester project with bounded tools and measured reliability.|A clean run covers read tools, approval, traceability, local recovery and evaluation.
+Freeze a release contract;openapi;List supported operations and known failure responses.;Show a runnable check for each supported operation.
+Run a final policy review;owasp;Ensure assignments, tool actions and approvals are enforced by the backend.;Show test evidence for missing, denied and expired approvals.
+Debug a seeded failure;pytest;Pause AI and diagnose a worker or tool failure from logs and tests.;Show result, root cause, fix and regression proof.
+Stage a release;compose;Start the versioned release with local synthetic data and check readiness.;Show release version, setup command and rollback point.
+Practice a technical demo;adr;Show the operator problem, approval boundary, evidence and measured result.;Show your five-minute outline and acceptance checklist.
+
+Discover a capstone problem|Choose a small tutor workflow with a real user or explicitly labeled proxy.|A discovery note records the current process, recurring pain and a measurable outcome.
+Prepare discovery questions;discovery;Write questions about the last time the tutor performed the workflow.;Show five open questions and what evidence each seeks.
+Decide whether AI fits;eval;Compare rule-based and AI-assisted approaches for your proposed task.;Show where ambiguity changes the choice and how you will evaluate it.
+Write observable acceptance criteria;gherkin;Turn the user's pain into three testable outcomes.;Show success, rejection and ambiguous input criteria.
+Sketch deployment boundaries;adr;Map the application, storage, user, provider and backups.;Show where tutor data is stored and what might leave the machine.
+Set an outcome baseline;discovery;Measure or simulate the existing process with three examples.;Show observed durations or label the simulation and its limits.
+
+Design the capstone slice|Define one end-to-end tutor workflow you can deliver and measure.|A written scope fits the remaining course and has a safe fallback.
+Shape the interface;openapi;Set a user-visible entry point and define input, output and errors.;Show a typed example and useful invalid-input response.
+Choose a model-independent path;groq;Decide whether to use a local fixture, live model or deterministic logic in each scenario.;Show one working path requiring no model connection.
+Plan regression coverage;pytest;Choose unit, integration and user acceptance checks for the critical workflow.;Map each business acceptance criterion to a check.
+Plan data migration;alembic;Identify the minimum data model change and rollback plan.;Show a sample legacy record and how it will be preserved.
+Write the scope decision;adr;State what is in scope, a postponed idea and the riskiest assumption.;Show the experiment that will resolve the assumption.
+
+Build the vertical slice|Implement the smallest useful tutor workflow end to end.|A user can complete one representative task and see a durable result.
+Implement the core rule;functions;Write the business function for the most common synthetic tutor case.;Show success, boundary and invalid values.
+Draft an AI contract;structured;Define minimum model output fields and verify them locally if a model is appropriate.;Show malformed output cannot become a saved result.
+Write the critical path test;apitest;Exercise the workflow through its actual entry point with synthetic data.;Show a passing test and meaningful assertion about the saved result.
+Persist the result;sqlitepy;Commit the result and reload it from persistent storage.;Show it survives restart and repeated submission obeys a defined rule.
+Walk through the slice;discovery;Perform the complete workflow and time it once.;Show inputs, steps, outcome and the biggest remaining gap.
+
+Review and improve usability|Use feedback to make the capstone easier to complete.|An observed or simulated operator completes the main task using the revised interface.
+Review task navigation;wcag;Make the next action clear and verify keyboard operation where applicable.;Show a keyboard walkthrough and visible focus on key controls.
+Handle ambiguous suggestions;eval;Show source evidence and a correction option for a synthetic uncertain case.;Show the user can correct or decline a suggestion.
+Write a user acceptance script;gherkin;Define a beginning-to-end scenario with pass criteria a tutor understands.;Show evidence required for each outcome.
+Make errors recoverable;fetch;Keep entered values and make retry available after a simulated request error.;Show recovery proceeds without re-entering the input.
+Checkpoint user feedback;discovery;Collect feedback from the tutor or run a clearly labeled role-play.;Show the change you made and how it affected completion.
+
+Prepare data and access controls|Protect tutor data through scoped storage, access and minimized model input.|Test fixtures show cross-user isolation or a documented single-user boundary.
+Decide data ownership;auth;List data categories and who may read, change or delete them.;Show an ownership table for at least four fields.
+Minimize model context;owasp;Create a provider request using the smallest synthetic input that solves the task.;Show captured input excludes unnecessary participant details.
+Test user boundaries;apitest;Use two fake users or verify single-user service binding and access constraints.;Show the specified boundary in a reproducible test.
+Plan backup and restore;volumes;Back up a synthetic dataset and restore it to a clean environment.;Show a restored record count and representative field values.
+Document deployment choices;adr;Record local versus cloud trade-offs for the tutor and data involved.;Show how your selected setup is consistent with user needs.
+
+Improve reliability and recovery|Validate capstone behavior under failures and repeated work.|A failed dependency or restore exercise leaves the core workflow in a consistent state.
+Set consistency rules;constraints;State invariants for participant, task and result relationships.;Show example rows that are accepted or rejected.
+Design an offline fallback;eval;Define which capstone actions can continue when the model is unavailable.;Show a useful model-free result and an explicit escalation case.
+Run failure-path tests;pytest;Simulate repeated submits, storage error and provider error.;Show no duplicate result and the right statuses or recovery instructions.
+Practice restart recovery;docker;Restart the local deployment while synthetic work is pending.;Show each pending and completed state is restored as designed.
+Prepare a short runbook;incident;Document who acts, how to diagnose and how to recover from the three tested failures.;Show commands or interface steps verified during practice.
+
+Evaluate the pilot|Measure task outcome, speed and review quality using a bounded pilot.|A pilot report links measured results with recommendations and known limitations.
+Pick a pilot sample;discovery;Choose five representative cases with explicit start and end points.;Show cases and justify why each matters.
+Build an outcome rubric;eval;Label success, success with correction and failure using observable criteria.;Show two borderline cases and how your rubric resolves them.
+Run paired measurements;eval;Measure old and new workflows against the same synthetic or authorized cases.;Show timings and quality results per case.
+Check cost and latency;otel;Measure response time and, where relevant, record model usage.;Show median, largest observed latency and sample size.
+Summarize evidence;adr;Write a pilot decision with two measurements, one limitation and one next step.;Show where the numbers came from and what would change your decision.
+
+Release a pilot deployment|Package the capstone for a safe first-use handoff.|An authorized user or role-play can run the approved deployment, use the feature and recover.
+Write a setup checklist;compose;Document prerequisites, environment, startup and validation commands.;Show setup from a clean directory or profile.
+Check model configuration;groq;Validate behavior with model configuration absent and present through a stub or authorized call.;Show an actionable missing-key message and working fallback.
+Add acceptance automation;actions;Run critical regression checks on a clean checkout.;Show test log and release criteria result.
+Run a supervised walkthrough;discovery;Guide the intended user or proxy through a realistic scenario and observe their response.;Show feedback and any blocking problem before release.
+Checkpoint the release;adr;Tag the tested version and save pilot evidence, rollback steps and known issues.;Show the exact version and a successful post-release check.
+
+Practice system design|Practice explaining your design under changing constraints.|You can propose and defend a revised design with clear trade-offs and failure handling.
+Sketch the real system;adr;Draw components, data ownership and synchronous versus asynchronous paths.;Show where each key invariant is enforced.
+Explain model decisions;eval;Describe prior model choices, fallback and one evaluation blind spot.;Show a concrete failure case and proposed measurement.
+Estimate capacity;otel;Use measured baseline data to estimate behavior under ten times the load.;Show units, assumptions and which estimate to validate first.
+Design a second region or customer;auth;Explain how you would add another customer or environment safely.;Show data segregation and operational trade-offs.
+Write an interview answer;adr;Explain the design and alternatives in five minutes.;Show the decision, evidence and where you would change your mind.
+
+Strengthen independent coding|Practice implementation, debugging and code review under realistic constraints.|You can solve and explain one unseen problem while AI help is paused.
+Practice a data transformation;structures;Group synthetic bookings by customer and keep one deterministic record per ID.;Show tests for empty, repeated and out-of-order inputs.
+Explain a ranking case;ir;Given short ranked lists and expected IDs, compute precision and recall by hand.;Show calculations and why each metric leads to a different conclusion.
+Review a faulty implementation;pytest;Find and test two correctness bugs in a small fixture implementation.;Show failing examples, fixes and passing tests.
+Debug an unfamiliar failure;errors;Use a traceback and minimal reproduction to find a bug in a small script.;Show hypothesis, reproduction and the smallest viable fix.
+Repeat under a timebox;functions;Implement a 45-minute unseen variant while AI help is paused.;Show code, tests and a short explanation of what you would improve.
+
+Prepare the FDE portfolio|Create an evidence-backed case study for the QA, operations and capstone projects.|A reader can locate your role, design choices, working evidence and measured outcome.
+Describe the business problem;discovery;Write a brief before-state and desired outcome for each project.;Show one paragraph each with the user, friction and success measure.
+Summarize AI choices;eval;Link model usage, evaluation scenarios, failure results and fallback behavior.;Show one measured improvement and one unresolved weakness.
+Surface engineering evidence;git;Select links or local paths to runnable tests, diagrams and tagged releases.;Show a clean run of the most important project.
+Practice a demo script;adr;Write a short demo that shows the value, evidence and recovery path.;Show realistic timing and offline backup artifacts.
+Tailor experience bullets;discovery;Describe your verified contributions and outcomes in language usable for an FDE interview.;Show three evidence-backed bullets tied to actual work.
+
+Rehearse customer delivery|Run a mock discovery, proposal and technical handoff under changing constraints.|The mock customer can understand the scope, rollout, risks and next decision.
+Run a mock discovery;discovery;Ask a peer or role-play user about an adjacent operational problem.;Show unanswered questions and findings confirmed by the mock customer.
+Compare implementation options;adr;Propose two approaches with different cost and reliability trade-offs.;Show your preferred option and what evidence could reverse it.
+Write acceptance and rollout steps;gherkin;Describe pilot, success threshold, support owner and rollback gate.;Show measurable criteria and named responsibility in the exercise.
+Handle a late constraint;auth;Revise the proposal after a mock customer disallows sending one data category off-device.;Show impact on design, scope and pilot timeline.
+Practice a handoff;incident;Deliver a ten-minute briefing and collect concrete feedback.;Show questions asked, decisions made and one revision to the plan.
+
+Graduate and plan your next move|Complete the capstone defense and a practical FDE readiness review.|You can demo value, defend trade-offs, solve a fresh problem and identify your next role target.
+Re-run the full capstone;twelve;Check setup from a clean environment and run the acceptance suite.;Show reproducible commands and release version.
+Defend AI trade-offs;eval;Explain one case where AI helped and one where a deterministic check or human review mattered.;Show measured evidence and reasoning.
+Do a final independent exercise;pytest;Implement and test a new small feature with AI help paused.;Show code, edge-case tests and what you debugged.
+Finalize the customer evidence;discovery;Gather the authorized feedback or role-play notes, pilot outcomes and deployment status.;Show one verified result and any limitations to the evidence.
+Map next roles to evidence;adr;Choose FDE and two adjacent role targets and identify one missing capability for each.;Show proof you already have and one next practice goal.

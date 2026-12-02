@@ -1,0 +1,181 @@
+Make a booking script|Build a command-line quote that uses synthetic booking data.|A 90-minute booking at 200 cents per hour costs 300 cents, and a zero-minute booking raises a clear error.
+First Python program;python;Create quote.py with a customer name, duration in minutes and price in cents. Print a one-line quote.;Show the terminal command and output for a 60-minute booking at 200 cents per hour.
+Prompt and verify;prompt;Give an AI assistant a synthetic booking rule and ask for exactly three test cases in a table. Compare each to the rule manually.;Paste your prompt and highlight one gap or explain why all three cases are valid.
+Turn a rule into tests;pytest;Write expected results for 0, 1, 60 and 61 minutes before coding. Run two simple Python asserts.;Show four expected outcomes and one deliberately failing assertion followed by the corrected run.
+Make a pricing function;functions;Extract quote_cents(minutes, hourly_cents). Raise ValueError for non-positive duration and keep calculations in cents. Use durations with whole-cent results this week.;Show the function and runs for 60, 90 and 0 minutes.
+Model a booking;json;Write a booking fixture with booking_id, minutes and hourly_cents. Parse it with json.loads and feed it to quote_cents.;Show the fixture, parsed field types and 300-cent output for 90 minutes.
+
+Validate story inputs|Give the script a validated JSON input contract.|One valid fixture produces a quote and three invalid fixtures report separate reasons.
+Rules and branches;functions;Validate required booking fields, type and allowed range before calling pricing.;Show distinct outcomes for a missing ID, a text duration and a valid integer duration.
+Constrain model output;structured;Ask for test cases with id, input and expected fields. Save one synthetic response and reject missing or extra fields locally.;Show an accepted record and the rejection of a record without expected.
+Parametrize invalid cases;param;Write a pytest table for missing keys, blank identifiers, zero duration and boolean duration.;Show the pytest summary and why accepting True as duration is a bug.
+Turn exceptions into messages;errors;Catch JSON parsing errors at the input boundary. Keep validation errors concise.;Show different messages for malformed JSON and a valid JSON object with a missing field.
+Track your changes;git;Create a local repo and commit the fixture, test and code. Ignore your virtual environment and local secrets.;Show git log, a clean status and proof that a dummy .env is ignored.
+
+Expose a quote endpoint|Turn the CLI logic into a small local FastAPI service.|An HTTP request returns a valid quote, bad input returns 422 and tests run without a live server.
+First HTTP request;http;Run a local FastAPI hello endpoint and inspect status, headers and JSON body.;Paste one request and label its method, path, status and content type.
+Work without a model key;groq;Compare a chat completion request with a saved synthetic response. Draw the provider boundary and use a stub response for practice.;Show a minimal request body without credentials and explain where the fake response enters.
+Test an API with pytest;apitest;Use TestClient to exercise success and invalid request bodies against the quote route.;Show expected status codes and one body assertion for each case.
+Keep business logic separate;fastapi;Move pricing into a module and call it from the CLI and API.;Show both entry points agree for the same fixture and the pricing module imports without starting a server.
+Write a reproducible setup;venv;Create a clean virtual environment, install from your dependencies file and run the API tests.;Show setup commands, dependencies and test output from the fresh environment.
+
+First independent build|Deliver a quote API with a synthetic story and reviewed AI-generated tests.|A fresh checkout can reproduce valid and invalid behavior, and each promised rule maps to a test.
+Trace a user story;gherkin;Write a synthetic booking story and stable IDs for its acceptance criteria.;Map each rule ID to a concrete Given, When and Then.
+Check an AI suggestion;prompt;Give an AI your synthetic criteria and ask for gaps. Review its proposal against the story.;Show one suggestion you retained, rejected or revised, with the rule supporting your choice.
+Seed a pricing bug;pytest;Put a wrong rate in a local branch and design a test that catches it. Restore correct behavior.;Show red and green runs for the same test.
+Add a friendly CLI;argparse;Accept a fixture filename as a CLI argument and print a useful usage message.;Show help output, a valid run and a meaningful error for a missing file.
+Write the checkpoint handoff;git;Write a README that gives another QA engineer the commands to reproduce your build.;Show the exact command sequence and expected successful and failing responses.
+
+Test outputs as data|Create a test-case generator with a schema and a fake provider.|The same fixture returns deterministic output in tests, and invalid provider output fails validation.
+Know the schema boundary;pydantic;Model a case with ID, preconditions, actions, expected result and rule IDs.;Show one valid case and a structured validation error for a missing field.
+Request structured cases;structured;Describe your case schema in a provider-independent client. Build one response sample.;Validate the sample locally and show why well-formed JSON can still be semantically wrong.
+Use reusable test data;fixtures;Share stories and provider responses with pytest fixtures.;Show one fixture reused across two tests and explain its scope.
+Swap the provider;unittest;Inject a provider callable so your tests use a fake instead of an external request.;Show a test that passes offline and asserts what you send to the provider.
+Handle timeouts;errors;Translate a provider timeout into an explicit failure result in the generator.;Show a simulated timeout and the resulting message or API response.
+
+Build a small evaluation set|Score generated tests against known rules across multiple synthetic stories.|A reproducible script compares two prompt versions on six cases and reports at least one failure.
+Choose a success measure;eval;Define test coverage as rule IDs correctly represented divided by required IDs.;Score a toy case with three of four rules and name a limit of the measure.
+Make labeled examples;eval;Author six synthetic cases including an ambiguity, a boundary and a conflicting requirement.;Show each case has an expected result or an explicit ask-for-clarification label.
+Avoid brittle text matching;param;Compare coverage by rule ID and check factual results with deterministic assertions.;Show two paraphrases score alike and a wrong expected outcome fails.
+Read and summarize JSONL;json;Store examples as one JSON object per line and print per-case results.;Show six rows processed and one malformed line reported by line number.
+Compare two prompt versions;prompt;Record prompt versions and run the identical examples through saved fixtures.;Show a side-by-side comparison and cite a failure by case ID.
+
+Put results behind a browser|Create a minimal story form and show generated cases with accessible status.|A synthetic story completes in the browser and a failed request leaves the story available to retry.
+Use fetch with JSON;fetch;POST a story from a local browser page and render the response as text.;Show request and result and explain why response.ok matters.
+Catch unsupported claims;eval;Define an unsupported claim as an expected outcome without a source rule.;Show one plausible wrong result and explain how your UI flags it.
+Automate the story form;playwright;Locate the story input by label and assert that submitted cases appear.;Show one passing browser test that uses a role or label locator.
+Handle waiting and failure;fetch;Show loading, success and retryable error states. Prevent repeated submissions while pending.;Demonstrate a slow response and a failed response that preserves input.
+Review keyboard access;wcag;Walk the form with only the keyboard and keep status visible to assistive technology.;Show the tab order and one meaningful status announcement mechanism.
+
+Second independent build|Release an offline test-case generator with a regression set and local browser form.|A peer can run the browser demo, rerun six evals and reproduce an invalid response.
+Define the demo scenario;gherkin;Pick a synthetic story with three rules and one ambiguity for your demo.;Show rules, expected outputs and the open question in one fixture.
+Protect against bad model output;structured;Use a fake model response with missing fields and another with invented rules.;Show distinct handling for malformed structure and unsupported claims.
+Test across layers;apitest;Write one unit test, one API test and one browser test for the same story flow.;Show what each layer catches and the command to run each.
+Compare revisions;eval;Run your six labeled examples against two frozen prompt responses.;Report per-case changes and justify one revision using the evidence.
+Write release notes;git;Tag a local release and list setup, demo, limitations and next experiment.;Show the release tag and a clean demo run using the fake provider.
+
+Store stories and results|Persist synthetic stories and cases using SQLite.|A restart preserves data, a relation links every case to a story and duplicate IDs are handled.
+Create relational tables;sqlite;Create stories and cases with primary keys and a foreign-key relationship.;Show table definitions and an attempted orphan insert with foreign keys enabled.
+Record model metadata;eval;Store prompt version, case ID and a label for fake versus live response.;Show two records distinguish the versions without storing credentials.
+Test with a temporary database;fixtures;Create a pytest fixture that builds a fresh database for each test.;Show two independent tests with no shared rows.
+Use query parameters;sqlitepy;Use placeholder parameters for writes and queries. Handle apostrophes in story text.;Show round-trip storage for text containing an apostrophe and the parameterized statement.
+Keep writes consistent;sqlitepy;Save a story and its generated cases in one transaction.;Show an intentional failure rolls back the story and its partial cases.
+
+Find requirements with SQL|Build an auditable case review list linked to the originating requirement.|A query reports cases with missing rule links and separates reviewed from pending results.
+Join and group;sql;Join cases to stories and count cases per story, including stories with zero cases.;Show expected counts for three stories.
+Specify reviewer decisions;gherkin;Define accepted, rejected and needs clarification using observable criteria.;Give one synthetic example per review decision.
+Check query boundaries;param;Test the results of joins on empty rows and stories with several cases.;Show an assertion that catches duplicated rows after a join.
+Filter and paginate;fastapi;Add a review filter and bounded limit to an API route.;Show invalid filters get rejected and pages return in a stable order.
+Review evidence in the UI;wcag;Add visible rule IDs and reviewer state to each result.;Demonstrate a case can be traced back to one criterion without guessing.
+
+Reproduce the project anywhere|Package the QA assistant with Docker and an automated test workflow.|A clean checkout can build and test using a documented command and a synthetic fixture.
+Build a container;docker;Write a small Dockerfile for the offline API and set its working directory.;Show a build and successful health response from the running container.
+Keep secrets outside builds;groq;Use a dummy secret to explain environment injection versus Docker build context.;Show the dummy file is ignored and absent from the image configuration.
+Automate test execution;actions;Create a workflow to install Python dependencies and run pytest on pushes or pull requests.;Show the workflow file and a passing local equivalent or a CI run.
+Store data outside the container;volumes;Mount a local volume for the test database and recreate the container.;Show one synthetic story persists after recreation.
+Make a recovery checklist;docker;Write commands to inspect logs, restart a container and restore a synthetic database copy.;Show one observed failure and the command that diagnosed it.
+
+Prepare a QA handoff|Document ownership, limits and review rules for the assistant.|A QA peer can reproduce the demo and decide when to trust, edit or reject an output.
+Map the QA workflow;discovery;Map who writes a story, who reviews generated cases and who approves them.;Show three roles, a handoff and where evidence is stored.
+Explain evaluation gaps;eval;Inspect six run results and group errors by missed rule, invented behavior or bad format.;Show counts per category and one realistic mitigation.
+Choose a regression set;pytest;Select a small must-pass suite that runs offline.;Show each chosen case linked to a real risk and the suite runtime.
+Demo a failure path;apitest;Show a simulated model outage and the operator recovery procedure.;Show what the operator sees and which work remains recoverable.
+Record decisions;adr;Write an architectural decision record on fake versus live provider in tests.;Include context, chosen approach and its trade-off.
+
+Ship the QA assistant|Complete the first semester project and benchmark independent debugging.|A clean setup runs the API, browser, database and eval suite, and one defect is diagnosed with evidence.
+Set a release threshold;eval;Declare required scenario coverage, passing tests and behavior under provider failure.;Show a concise pass policy and application to the release candidate.
+Measure a real QA task;discovery;Time your own manual review versus assistant-supported review of two synthetic stories.;Show time, errors and a limitation of the comparison.
+Fix a defect from a failing test;pytest;With AI help paused, diagnose a pricing, parsing or persistence failure using test output.;Show symptom, hypothesis, small fix and regression run.
+Write a five-minute demo;adr;Script the handoff from story import to test review with evidence and scope boundaries.;Show the timed outline and a repeatable setup.
+Collect a portfolio snapshot;git;Record the tag, diagram, before-and-after result and lessons in a case-study draft.;Show the artifact references and one unresolved limitation.
+
+Model a knowledge base|Design PostgreSQL storage for requirements and their revisions.|Two revisions of a synthetic story are retrievable with provenance and stable IDs.
+Design revision tables;postgres;Represent story, revision and source ID as separate entities.;Show keys and a query returning a known prior revision.
+Choose ingestion rules;discovery;Decide how to handle changed, deleted and duplicated source stories.;Show expected treatment for one event of each kind.
+Test a migration;alembic;Write and apply a migration to add revision provenance.;Show an old fixture survives upgrade with its IDs intact.
+Use database constraints;constraints;Add unique revision keys and required source references.;Show duplicates rejected and new revisions accepted.
+Connect locally with Compose;compose;Run PostgreSQL and the API locally with separate service configs.;Show the API can query a row using a placeholder secret setup.
+
+Extract searchable passages|Split requirements into passages while preserving rule provenance.|Every retrieved passage identifies its source, version and rule and can be recreated from fixtures.
+Chunk by structure;retrieval;Split stories by headers or criteria and record source identifiers.;Show where a two-section story splits and how to recover the source.
+Read embedding similarity;embeddings;Compare vectors for a relevant passage and an irrelevant distractor, using fixtures if offline.;Show ordered scores and explain why similarity is only a retrieval signal.
+Test ingestion determinism;param;Run ingestion twice with edited text and unchanged text.;Show stable IDs for unchanged chunks and explicit changes for revisions.
+Add keyword retrieval;pgsearch;Find candidates by terms before adding semantic retrieval.;Show an exact-ID query and a query with one irrelevant match.
+Create a retrieval dataset;eval;Label expected document IDs for eight queries, including an ambiguous one.;Show queries and source IDs with a reason for every label.
+
+Evaluate retrieval|Compare keyword and embedding retrieval using a fixed dataset.|Recall at three is reproducible and a weak query has a documented fix or limitation.
+Compute recall at three;ir;Write a function comparing expected IDs with the first three results.;Show a worked example and a unit test for zero matches.
+Use versioned vectors;embeddings;Keep embedding model name, vector dimension and origin with each fixture.;Show two versions remain separable and dimension mismatches fail clearly.
+Run paired retrieval tests;eval;Run both retrieval approaches on the same eight labeled queries.;Show comparison by query with aggregate recall at three.
+Handle ambiguous searches;retrieval;Add a query that matches two similarly named rules and surface the ambiguity.;Show both sources and explain why a definitive answer would be risky.
+Explain ranking trade-offs;adr;Summarize usefulness, cost and maintenance for keyword and embedding retrieval.;Show one case where each method wins or ties, with actual results.
+
+Ground answers in sources|Generate answers with citations and handle missing evidence.|A cited answer maps to real snippets, and unsupported requests receive a clear decline or clarification.
+Build an answer contract;pydantic;Model answer, source IDs and an explicit insufficient-evidence state.;Show schema examples for both supported and missing evidence.
+Pass only selected context;retrieval;Build a prompt from three retrieved passages and require source identifiers.;Show the exact context IDs and a sample answer tied to them.
+Check citation correctness;eval;Check that cited IDs were retrieved and manually verify the claims they support.;Show tests catching a nonexistent ID and a valid ID attached to a wrong claim.
+Handle conflicting sources;discovery;Present two synthetic revisions that contradict each other and apply the agreed precedence.;Show which revision wins or the clarification question if no rule resolves it.
+Prepare retrieval checkpoint;adr;Record a reproducible answer-quality demo with supported, missing and conflicting evidence.;Show the commands, examples and captured results.
+
+Define an integration contract|Connect an issue-tracker stub to an ingestion service through a typed contract.|A valid record ingests and bad version, missing field or unknown status produces observable outcomes.
+Write a contract schema;openapi;Define the inbound story record, provenance, revision and status values.;Show a schema and one meaningful 422 response.
+Map source fields;discovery;Map source title, status and acceptance criteria into your domain model.;Show a mapping table with unknown status handling.
+Test provider assumptions;apitest;Use fixture responses for 200, 404 and malformed payloads.;Show assertions for all three and the failure messages.
+Implement a read-only adapter;fastapi;Call a local issue stub through an adapter and restrict operations to reads.;Show the app ingests a fixture and no write route is used.
+Document version drift;openapi;Add a second schema version with a renamed field and handle both intentionally.;Show both versions ingest or produce an explicit unsupported-version error.
+
+Build a safe webhook receiver|Receive synthetic tracker events and apply each change exactly once.|Repeat delivery causes one database change and invalid simulated events are rejected.
+Understand webhooks;webhooks;Design an endpoint for a simulated updated-story event and inspect the event ID.;Show endpoint, event ID and expected acknowledgement.
+Check a local signature;hmac;Verify a signature over the raw body using a generated dummy signing secret.;Show a valid fixture accepted and one altered fixture rejected.
+Test replay handling;param;Deliver the same event twice and compare database counts.;Show only one write occurred and repeated delivery has a stable response.
+Queue work after acceptance;queues;Record verified events for later processing and return promptly.;Show accepted status before processing and a visible completion record.
+Plan outage recovery;webhooks;Simulate temporary downstream failure and retry only until a stated limit.;Show failed, retried and permanently failed states.
+
+Introduce authorization|Restrict story retrieval and reviews to authorized project roles.|Two users in different fixture projects see only their own records, including search results.
+Sketch a role matrix;auth;Define viewer, reviewer and admin permissions for story read, review and configuration.;Show a table with decisions for all three roles.
+Filter before retrieval;retrieval;Apply project scope before candidates enter retrieval or model context.;Show captured source IDs contain only the caller's project.
+Test permission outcomes;apitest;Exercise unauthenticated and unauthorized fixture users against local routes.;Show correct 401 or 403 behavior without leaking the requested content.
+Separate identity from policy;auth;Keep fixture identity resolution separate from a reusable policy check.;Show a test that covers the policy without HTTP setup.
+Review audit records;logging;Log review decisions with actor and record IDs. Keep story text out of audit events.;Show one success event and explain which sensitive fields you omit.
+
+Triage likely duplicates|Rank candidate duplicate bug reports with a human review step.|Known duplicate pairs appear in candidates and unrelated lookalikes stay reviewable.
+Write duplicate criteria;discovery;Define matching failure, location and expected behavior for a synthetic bug set.;Show a true duplicate and a realistic false positive.
+Rank with evidence;retrieval;Return top candidates with source IDs and matching phrases.;Show why two candidates rank differently using a fixture.
+Measure review accuracy;eval;Label ten report pairs and calculate precision on suggestions.;Show true positives, false positives and calculated precision.
+Build reviewer decisions;fastapi;Record duplicate, distinct or needs review with a reason and reference.;Show a duplicate record links two reports without deleting either.
+Checkpoint the integration;openapi;Demo ingestion, authorization, retrieval and human duplicate review end to end.;Show traceable inputs and the test proving project isolation.
+
+Make jobs retryable|Move slow generation work off the request path.|A job survives a transient failure, runs once effectively and exposes progress.
+Model job states;queues;Define queued, running, succeeded and failed with allowed transitions.;Show a valid transition and a rejected invalid transition.
+Track attempt budgets;eval;Use fixture metadata to record attempt count, latency and token usage per job.;Show three attempts and why the policy stopped.
+Test duplicate workers;param;Simulate two workers claiming the same job using an atomic claim.;Show only one claim succeeds and output creation stays unique.
+Add a status endpoint;fastapi;Return a job ID and authorized status endpoint for the browser.;Show queued then succeeded responses for a fixture user.
+Write a retry runbook;logging;Document log fields, a backoff policy and a manual recovery operation for a synthetic failed job.;Show what a reviewer needs to distinguish retryable and terminal failures.
+
+Add contract regression checks|Make integration failures easy to reproduce in continuous integration.|CI can test a stable suite that catches a deliberately broken provider contract.
+Pin fixture contracts;openapi;Preserve success and failure payloads with versions and source assumptions.;Show a mismatch rejected by a contract assertion.
+Stub model service calls;unittest;Substitute model responses for success, refusal and timeout.;Show the suite runs without credentials or network access.
+Add an integration workflow;actions;Start the test database and run migrations before testing adapters.;Show the run sequence and where it reports a migration failure.
+Capture useful output;logging;Write structured job summaries and preserve test output on CI failure.;Show a failed run with visible job ID and one diagnosis clue.
+Time the suite;pytest;Measure a full run and identify a slow test before optimizing.;Show before and after timings or explain why no change is justified.
+
+Deploy a staging build|Run the platform with a separate staging configuration and synthetic data.|A documented staging setup can be started, health-checked and rolled back.
+Separate configuration;twelve;Name required environment values and validate them on startup.;Show a clear failure for missing config and a working synthetic profile.
+Budget model usage;groq;Estimate cost from provider rates and token usage with a fake ledger or current published pricing.;Show assumptions and one calculation with original units.
+Check health and readiness;fastapi;Expose separate liveness and dependency-readiness responses.;Show readiness fails during a database outage while liveness responds.
+Run Compose staging;compose;Run the same versioned images with test-only credentials and staging data.;Show service health and a reproducible deployment command.
+Exercise rollback;docker;Deploy an intentionally faulty staging release and restore the last known good version.;Show before and after health results with exact version IDs.
+
+Observe quality and latency|Collect metrics that tell an operator what went wrong.|A single fixture request is traceable across API, job runner and evaluation results.
+Correlate requests;otel;Generate or forward a request ID through API, worker and result record.;Show logs from two components with the same ID.
+Monitor answer quality;eval;Track grounded-answer rate on a fixed fixture batch.;Show a regression with its underlying example IDs.
+Measure tail latency;otel;Compute p50 and p95 from a batch of measured synthetic requests.;Show sample size, units and interpretation.
+Triage a simulated incident;logging;Introduce a timeout to the staging fake and identify the affected component.;Show the alert symptom, evidence, cause and verification after recovery.
+Explain thresholds to QA;discovery;Define one latency threshold and one quality threshold with owners and actions.;Show who responds and what evidence to inspect.
+
+Release the QA knowledge platform|Complete the second semester project with a documented handoff.|From clean fixtures, show ingestion, retrieval, access control, evaluation and staging recovery.
+Inventory acceptance criteria;gherkin;Write five release criteria spanning integration, review, reliability and evaluation.;Map each criterion to a reproducible test or check.
+Run the final comparison;eval;Compare two retrieval or prompt versions on the locked fixture set.;Show what improved, what regressed and your release choice.
+Debug without AI;pytest;Diagnose an injected local regression in API or CI end to end while AI is paused.;Show symptom, root cause, patch and a regression test.
+Draft an operator handoff;logging;Write startup, health check, log triage, rollback and escalation instructions.;Show the commands exercised against staging fixtures.
+Prepare the case study;adr;Explain the QA problem, measured result, architecture and integration risks.;Show two metrics and one decision grounded in data.

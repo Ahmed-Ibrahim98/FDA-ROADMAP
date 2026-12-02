@@ -1,0 +1,58 @@
+python|Python Tutorial · Your first Python expressions|https://docs.python.org/3/tutorial/introduction.html
+prompt|Prompting guide · Instructions and examples|https://console.groq.com/docs/prompting
+pytest|pytest · Get started|https://docs.pytest.org/en/stable/getting-started.html
+functions|Python Tutorial · Control flow and functions|https://docs.python.org/3/tutorial/controlflow.html
+json|Python standard library · JSON|https://docs.python.org/3/library/json.html
+structured|GroqDocs · Structured outputs and schemas|https://console.groq.com/docs/structured-outputs
+param|pytest · Parametrize tests|https://docs.pytest.org/en/stable/how-to/parametrize.html
+errors|Python Tutorial · Errors and exceptions|https://docs.python.org/3/tutorial/errors.html
+git|Pro Git · Recording changes|https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository
+http|MDN · An overview of HTTP|https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview
+groq|GroqDocs · Text generation|https://console.groq.com/docs/text-chat
+apitest|FastAPI · Testing|https://fastapi.tiangolo.com/tutorial/testing/
+fastapi|FastAPI · First steps and tutorial|https://fastapi.tiangolo.com/tutorial/
+venv|Python Tutorial · Virtual environments|https://docs.python.org/3/tutorial/venv.html
+gherkin|Cucumber · Gherkin reference|https://cucumber.io/docs/gherkin/reference/
+argparse|Python Tutorial · Command-line arguments|https://docs.python.org/3/howto/argparse.html
+pydantic|Pydantic · Models|https://docs.pydantic.dev/latest/concepts/models/
+fixtures|pytest · Fixtures|https://docs.pytest.org/en/stable/how-to/fixtures.html
+unittest|Python standard library · Test doubles|https://docs.python.org/3/library/unittest.mock.html
+eval|OpenAI · Evaluation best practices|https://developers.openai.com/api/docs/guides/evaluation-best-practices
+fetch|MDN · Using Fetch|https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch
+playwright|Playwright for Python · Locators|https://playwright.dev/python/docs/locators
+wcag|W3C · WCAG quick reference|https://www.w3.org/WAI/WCAG22/quickref/
+sqlite|SQLite · Foreign key support|https://www.sqlite.org/foreignkeys.html
+sqlitepy|Python standard library · sqlite3|https://docs.python.org/3/library/sqlite3.html
+sql|PostgreSQL · Joins and tutorial|https://www.postgresql.org/docs/current/tutorial-join.html
+docker|Docker Docs · Get started|https://docs.docker.com/get-started/
+actions|GitHub Docs · Understanding GitHub Actions|https://docs.github.com/en/actions/get-started/understand-github-actions
+volumes|Docker Docs · Volumes|https://docs.docker.com/engine/storage/volumes/
+discovery|GOV.UK Service Manual · Discovery|https://www.gov.uk/service-manual/agile-delivery/how-the-discovery-phase-works
+adr|Michael Nygard · Documenting architecture decisions|https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions
+postgres|PostgreSQL · SQL tutorial|https://www.postgresql.org/docs/current/tutorial-sql.html
+alembic|Alembic · Tutorial|https://alembic.sqlalchemy.org/en/latest/tutorial.html
+constraints|PostgreSQL · Constraints|https://www.postgresql.org/docs/current/ddl-constraints.html
+compose|Docker Docs · Compose|https://docs.docker.com/compose/
+retrieval|OpenAI · Retrieval guide|https://developers.openai.com/api/docs/guides/retrieval
+embeddings|OpenAI · Embeddings guide|https://developers.openai.com/api/docs/guides/embeddings
+pgsearch|PostgreSQL · Full text search|https://www.postgresql.org/docs/current/textsearch-intro.html
+ir|Elasticsearch · Precision and recall at K|https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval#rank-eval-metrics
+openapi|OpenAPI Initiative · OpenAPI specification|https://spec.openapis.org/oas/latest.html
+webhooks|GitHub Docs · About webhooks|https://docs.github.com/en/webhooks/about-webhooks
+hmac|Python standard library · HMAC|https://docs.python.org/3/library/hmac.html
+queues|Celery · Tasks, retries and idempotency|https://docs.celeryq.dev/en/stable/userguide/tasks.html
+auth|OWASP · Authorization cheat sheet|https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+logging|Python · Logging HOWTO|https://docs.python.org/3/howto/logging.html
+twelve|The Twelve-Factor App · Config|https://12factor.net/config
+otel|OpenTelemetry · Observability primer|https://opentelemetry.io/docs/concepts/observability-primer/
+toolcalling|GroqDocs · Local tool calling|https://console.groq.com/docs/tool-use/local-tool-calling
+async|Python standard library · Asyncio tasks|https://docs.python.org/3/library/asyncio-task.html
+owasp|OWASP · LLM prompt injection prevention|https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html
+mcp|Model Context Protocol · Architecture|https://modelcontextprotocol.io/docs/learn/architecture
+mcpsdk|MCP · Official Python SDK|https://github.com/modelcontextprotocol/python-sdk
+cloudevents|CloudEvents · Specification|https://github.com/cloudevents/spec/blob/main/cloudevents/spec.md
+locust|Locust · Writing a locustfile|https://docs.locust.io/en/stable/writing-a-locustfile.html
+decimal|Python standard library · Decimal arithmetic|https://docs.python.org/3/library/decimal.html
+incident|Google SRE Workbook · Incident response|https://sre.google/workbook/incident-response/
+structures|Python Tutorial · Data structures|https://docs.python.org/3/tutorial/datastructures.html
+windows|Python on Windows · Run Python from a terminal|https://docs.python.org/3/using/windows.html

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A day-by-day training program for forward deployed engineering.">
+  <meta name="theme-color" content="#10111b">
+  <title>FDE Quest · Training dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <a href="#today" class="brand"><span class="brand-icon" aria-hidden="true">&gt;_</span><span>FDE<span class="brand-light"> Quest</span><small>ENGINEERING ACADEMY</small></span></a>
+      <div class="nav-group">
+        <p class="eyebrow">Workspace</p>
+        <nav aria-label="Course">
+          <a href="#today" data-nav="today"><span class="nav-icon" aria-hidden="true">◈</span> Today</a>
+          <a href="#map" data-nav="map"><span class="nav-icon" aria-hidden="true">▦</span> Level map</a>
+          <a href="#progress" data-nav="progress"><span class="nav-icon" aria-hidden="true">▤</span> Progress</a>
+          <a href="#library" data-nav="library"><span class="nav-icon" aria-hidden="true">◇</span> Resources</a>
+          <a href="#settings" data-nav="settings"><span class="nav-icon" aria-hidden="true">⚙</span> Settings</a>
+        </nav>
+      </div>
+      <div class="side-foot">
+        <div class="eyebrow">Current track</div>
+        <strong id="side-track">Foundations</strong>
+        <span id="side-track-detail">AI-powered QA assistant</span>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar"><div><span class="crumb-root">Workspace</span><span class="slash">/</span><span id="crumb">Today</span></div><div id="groq-status" class="status">Local workspace</div></header>
+      <main id="main" tabindex="-1"><p role="status">Loading your training plan…</p></main>
+    </div>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
